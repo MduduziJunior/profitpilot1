@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProfitPilot Investor Demo Prototype</title>
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-2: #0b1728;
+      --panel: rgba(10, 20, 36, 0.9);
+      --panel-2: rgba(17, 24, 39, 0.96);
+      --line: rgba(148, 163, 184, 0.14);
+      --text: #eaf2ff;
+      --muted: #98a7c2;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --gold: #fbbf24;
+      --danger: #fb7185;
+      --radius: 22px;
+      --shadow: 0 18px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 24%),
+        radial-gradient(circle at top left, rgba(34, 197, 94, 0.12), transparent 26%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+    }
+
+    .hidden { display: none !important; }
+
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(2,6,23,0.9), rgba(2,6,23,0.98));
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: rgba(10, 20, 36, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #03121c;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.22);
+    }
+
+    .login-brand h1,
+    .brand h1 { margin: 0; font-size: 22px; }
+    .login-brand p,
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: rgba(5, 10, 20, 0.72);
+      backdrop-filter: blur(14px);
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 16px 10px 8px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      border: 0;
+      color: var(--text);
+      background: transparent;
+      padding: 14px 14px;
+      margin-bottom: 8px;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: 0.22s ease;
+      font-size: 15px;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: linear-gradient(90deg, rgba(34,197,94,0.14), rgba(56,189,248,0.14));
+      border: 1px solid rgba(56,189,248,0.12);
+    }
+
+    .pitch-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid rgba(251, 191, 36, 0.16);
+    }
+
+    .pitch-box strong { display: block; margin-bottom: 8px; }
+    .pitch-box p { margin: 0; color: #fde68a; font-size: 13px; line-height: 1.6; }
+
+    .main { padding: 24px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .headline h2 { margin: 0; font-size: 32px; }
+    .headline p { margin: 8px 0 0; color: var(--muted); max-width: 880px; line-height: 1.6; }
+
+    .demo-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #021019;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 12px 24px rgba(34, 197, 94, 0.16);
+    }
+
+    .btn.alt {
+      color: var(--text);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fade 0.32s ease; }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-card {
+      background:
+        linear-gradient(135deg, rgba(34,197,94,0.08), rgba(56,189,248,0.12)),
+        rgba(10,20,36,0.92);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -70px auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(34,197,94,0.24), transparent 60%);
+      pointer-events: none;
+    }
+
+    .span-3 { grid-column: span 3; }
+    .span-4 { grid-column: span 4; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-7 { grid-column: span 7; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    .label { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    .metric { font-size: 30px; font-weight: 800; margin: 0; }
+    .submetric { margin-top: 8px; color: #86efac; font-size: 13px; }
+
+    .hero-title { font-size: 36px; line-height: 1.1; margin: 0 0 12px; max-width: 700px; }
+    .hero-copy { color: var(--muted); line-height: 1.7; max-width: 760px; margin-bottom: 18px; }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .bars {
+      display: flex;
+      align-items: end;
+      gap: 12px;
+      height: 190px;
+      margin-top: 14px;
+    }
+
+    .bar-wrap { flex: 1; text-align: center; }
+    .bar {
+      width: 100%;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(180deg, var(--accent-2), var(--accent));
+      min-height: 18px;
+      transition: 0.4s ease;
+    }
+
+    .bar-label { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .list { display: flex; flex-direction: column; gap: 12px; }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(148,163,184,0.08);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+    }
+
+    .badge.good { background: rgba(34,197,94,0.14); color: #86efac; }
+    .badge.warn { background: rgba(251,191,36,0.16); color: #fde68a; }
+    .badge.risk { background: rgba(251,113,133,0.16); color: #fecdd3; }
+
+    .phone-shell {
+      width: 320px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #030712;
+      border: 8px solid #101828;
+      border-radius: 34px;
+      padding: 14px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.32);
+    }
+
+    .phone-screen {
+      background: linear-gradient(180deg, #0b1422 0%, #101d31 100%);
+      border-radius: 24px;
+      padding: 18px;
+      min-height: 580px;
+    }
+
+    .mini-card {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(148,163,184,0.1);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .mini-card h4, .mini-card p { margin: 0; }
+    .mini-card p { color: var(--muted); margin-top: 6px; font-size: 13px; line-height: 1.5; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    input, select {
+      width: 100%;
+      padding: 12px 12px;
+      margin-top: 7px;
+      border-radius: 13px;
+      border: 1px solid rgba(148,163,184,0.18);
+      background: #0a1320;
+      color: var(--text);
+    }
+
+    .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .flow-step {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(148,163,184,0.08);
+    }
+    .flow-step strong { display: block; margin-bottom: 8px; }
+    .flow-step p { margin: 0; color: var(--muted); line-height: 1.6; font-size: 14px; }
+
+    .story { border-left: 3px solid rgba(56,189,248,0.55); padding-left: 14px; color: var(--muted); line-height: 1.8; }
+    .table-block { margin-top: 10px; }
+    .table-row { display: flex; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(148,163,184,0.08); }
+    .table-row:last-child { border-bottom: 0; }
+    .table-row strong { font-size: 15px; }
+    .muted { color: var(--muted); }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .span-3, .span-4, .span-5, .span-6, .span-7, .span-8, .span-12 { grid-column: span 12; }
+      .flow, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-overlay" id="loginOverlay">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="logo">
+          <img src="images/logo.png" alt="ProfitPilot Logo" style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+        </div>
+        <div>
+          <h1>ProfitPilot</h1>
+          <p>Profit to be unleashed</p>
+        </div>
+      </div>
+      <div class="label">Investor demo login</div>
+      <label>Company Name
+        <input id="loginCompanyName" type="text" value="Zola Mini Mart" placeholder="Enter company name" />
+      </label>
+      <label>Owner / User Name
+        <input id="loginUserName" type="text" value="A. Dlamini" placeholder="Enter user name" />
+      </label>
+      <label>Email
+        <input id="loginEmail" type="email" value="owner@zolamart.demo" placeholder="Enter email" />
+      </label>
+      <label>Password
+        <input id="loginPassword" type="password" value="profitpilot123" placeholder="Enter password" />
+      </label>
+      <div class="demo-controls" style="margin-top:16px;">
+        <button class="btn" id="loginBtn">Login to Demo</button>
+        <button class="btn alt" id="guestBtn">Quick Demo</button>
+      </div>
+      <p class="muted" style="margin:16px 0 0; line-height:1.6;">This is a front-end simulation login for your prototype. It personalizes the dashboard and opens the investor walk-through.</p>
+    </div>
+  </div>
+
+  <div class="app hidden" id="appRoot">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">
+          <img src="images/logo.png" alt="ProfitPilot Logo" style="width:100%; height:100%; object-fit:cover; border-radius:12px;">
+        </div>
+        <div>
+          <h1>ProfitPilot</h1>
+          <p>Profit to be unleashed</p>
+        </div>
+      </div>
+
+      <div class="nav-label">Demo screens</div>
+      <button class="nav-btn active" data-screen="overview">1. Vision Overview</button>
+      <button class="nav-btn" data-screen="dashboard">2. Customer Dashboard</button>
+      <button class="nav-btn" data-screen="marketplace">3. Supplier Marketplace</button>
+      <button class="nav-btn" data-screen="advisor">4. AI Advisor</button>
+      <button class="nav-btn" data-screen="financials">5. Financial Statements</button>
+      <button class="nav-btn" data-screen="journey">6. Growth Journey</button>
+
+      <div class="pitch-box">
+        <strong>Investor line</strong>
+        <p>ProfitPilot is not just a banking app. It is a financial operating system for SMEs that combines banking, bookkeeping, supplier intelligence, and AI advice.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="headline">
+          <h2><span id="headerCompanyName">Zola Mini Mart</span> on ProfitPilot</h2>
+          <p><strong id="headerTagline">Profit to be unleashed</strong> — a dynamic investor demo showing how a business can record transactions, improve sourcing, and generate real financial intelligence in one place.</p>
+        </div>
+        <div class="demo-controls">
+          <button class="btn" id="playDemoBtn">Play Demo Story</button>
+          <button class="btn alt" id="resetDemoBtn">Reset Figures</button>
+          <button class="btn alt" id="logoutBtn">Logout</button>
+        </div>
+      </div>
+
+      <section id="overview" class="screen active">
+        <div class="grid">
+          <div class="card hero-card span-8">
+            <div class="label">Core value proposition</div>
+            <h3 class="hero-title">A smarter financial ecosystem for small businesses.</h3>
+            <div class="hero-copy">
+              ProfitPilot helps SMEs record transactions, organize business data, analyze performance, and receive practical recommendations. It also connects buyers and suppliers so businesses can improve margins, not just move money.
+            </div>
+            <div class="pill-row">
+              <div class="pill">Banking + bookkeeping</div>
+              <div class="pill">Supplier comparison</div>
+              <div class="pill">AI business advice</div>
+              <div class="pill">SME growth intelligence</div>
+            </div>
+          </div>
+
+          <div class="card span-4">
+            <div class="label">Demo business</div>
+            <p class="metric" id="overviewCompanyName">Zola Mini Mart</p>
+            <div class="submetric">Live simulation company</div>
+            <div class="story" style="margin-top:14px;">
+              <span id="overviewCompanyName2">Zola Mini Mart</span> uses ProfitPilot to track daily sales, monitor costs, compare supplier prices, and act on AI-generated recommendations.
+            </div>
+          </div>
+
+          <div class="card span-3">
+            <div class="label">Monthly Revenue</div>
+            <p class="metric" id="revMetric">$18,400</p>
+            <div class="submetric">Simulated live customer data</div>
+          </div>
+          <div class="card span-3">
+            <div class="label">Gross Margin</div>
+            <p class="metric" id="grossMarginMetric">40.0%</p>
+            <div class="submetric">Improves with better supplier terms</div>
+          </div>
+          <div class="card span-3">
+            <div class="label">Net Margin</div>
+            <p class="metric" id="netMarginMetric">17.2%</p>
+            <div class="submetric">Measures bottom-line efficiency</div>
+          </div>
+          <div class="card span-3">
+            <div class="label">Projected Savings</div>
+            <p class="metric" id="savingsMetric">$620</p>
+            <div class="submetric">By acting on recommendations</div>
+          </div>
+
+          <div class="card span-12">
+            <div class="label">How the engine works</div>
+            <div class="flow">
+              <div class="flow-step"><strong>1. Record</strong><p>Sales, expenses, transfers, and supplier purchases are captured in one place.</p></div>
+              <div class="flow-step"><strong>2. Organize</strong><p>Transactions are classified automatically into useful business categories.</p></div>
+              <div class="flow-step"><strong>3. Analyze</strong><p>ProfitPilot detects margin pressure, cash strain, and supplier inefficiency.</p></div>
+              <div class="flow-step"><strong>4. Advise</strong><p>The system recommends actions that save money and improve decision-making.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard" class="screen">
+        <div class="grid">
+          <div class="card span-7">
+            <div class="label">Business performance dashboard</div>
+            <div class="bars" id="salesBars"></div>
+          </div>
+
+          <div class="card span-5">
+            <div class="label">Top insight</div>
+            <p class="metric" style="font-size:24px;" id="mainInsight">Supplier switch could lift gross margin by 3.2 points.</p>
+            <div class="story" style="margin-top:12px;" id="dynamicStory">
+              The business currently buys packaging and beverages from a more expensive source. By comparing vendors inside ProfitPilot, the owner can lower cost while maintaining product quality.
+            </div>
+            <div class="pill-row" style="margin-top:14px;">
+              <div class="pill">Margin optimization</div>
+              <div class="pill">Inventory planning</div>
+            </div>
+          </div>
+
+          <div class="card span-6">
+            <div class="label">Add live transaction</div>
+            <div class="form-grid">
+              <label>Type
+                <select id="txType">
+                  <option value="sale">Sale</option>
+                  <option value="expense">Expense</option>
+                </select>
+              </label>
+              <label>Category
+                <select id="txCategory">
+                  <option>Beverages</option>
+                  <option>Inventory</option>
+                  <option>Transport</option>
+                  <option>Utilities</option>
+                  <option>Food Sales</option>
+                </select>
+              </label>
+            </div>
+            <label style="display:block; margin-top:12px;">Amount
+              <input type="number" id="txAmount" value="250" placeholder="Enter amount" />
+            </label>
+            <div class="demo-controls" style="margin-top:14px;">
+              <button class="btn" id="addTxBtn">Run Transaction Demo</button>
+            </div>
+          </div>
+
+          <div class="card span-6">
+            <div class="label">Recent business activity</div>
+            <p class="muted" style="margin:0 0 14px; line-height:1.6;">These are fictional transactions used to drive the live demo calculations.</p>
+            <div class="list" id="transactionList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="marketplace" class="screen">
+        <div class="grid">
+          <div class="card span-7">
+            <div class="label">Supplier comparison engine</div>
+            <div class="list" id="supplierList"></div>
+          </div>
+          <div class="card span-5">
+            <div class="label">Why investors care</div>
+            <div class="mini-card">
+              <h4>Embedded marketplace effect</h4>
+              <p>The more suppliers and buyers join, the stronger the pricing intelligence becomes. This increases retention and makes ProfitPilot harder to replace.</p>
+            </div>
+            <div class="mini-card">
+              <h4>Natural monetization path</h4>
+              <p>Revenue can come from subscriptions, payment rails, supplier promotions, and future credit scoring products.</p>
+            </div>
+            <div class="mini-card">
+              <h4>Customer outcome</h4>
+              <p id="marketplaceOutcome">Switching the recommended supplier can reduce cost of goods sold and improve profitability almost immediately.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="advisor" class="screen">
+        <div class="grid">
+          <div class="card span-6">
+            <div class="label">AI financial advice</div>
+            <div class="list" id="adviceList"></div>
+          </div>
+          <div class="card span-6">
+            <div class="label">Mobile customer view</div>
+            <div class="phone-shell">
+              <div class="phone-screen">
+                <div class="mini-card">
+                  <h4 id="phoneCompanyName">Zola Mini Mart</h4>
+                  <p>Owner: <span id="phoneUserName">A. Dlamini</span></p>
+                </div>
+                <div class="mini-card">
+                  <h4>Cash Available</h4>
+                  <p id="phoneCash">$5,200</p>
+                </div>
+                <div class="mini-card">
+                  <h4>Gross Margin</h4>
+                  <p id="phoneGrossMargin">40.0%</p>
+                </div>
+                <div class="mini-card">
+                  <h4>Net Margin</h4>
+                  <p id="phoneNetMargin">17.2%</p>
+                </div>
+                <div class="mini-card">
+                  <h4>Today's Recommendation</h4>
+                  <p id="phoneAdvice">Compare packaging suppliers to unlock more profit.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="financials" class="screen">
+        <div class="grid">
+          <div class="card span-6">
+            <div class="label">Fictitious Income Statement (Monthly)</div>
+            <p class="muted" style="margin:0 0 14px; line-height:1.6;">All figures in this demo are fictional sample values created only to show how ProfitPilot could work for an SME customer.</p>
+            <div class="table-block">
+              <div class="table-row"><span>Revenue</span><strong id="fsRevenue">$18,400</strong></div>
+              <div class="table-row"><span>Cost of Goods Sold</span><strong id="fsCogs">$11,040</strong></div>
+              <div class="table-row"><span>Gross Profit</span><strong id="fsGrossProfit">$7,360</strong></div>
+              <div class="table-row"><span>Operating Expenses</span><strong id="fsOpex">$4,200</strong></div>
+              <div class="table-row"><span>Net Profit</span><strong id="fsNetProfit">$3,160</strong></div>
+            </div>
+          </div>
+
+          <div class="card span-12">
+            <div class="label">Fictitious Transaction Ledger</div>
+            <p class="muted" style="margin:0 0 14px; line-height:1.6;">Sample transaction list used to populate revenue, costs, cash, and inventory movement in the prototype.</p>
+            <div class="table-block" id="ledgerTable"></div>
+          </div>
+
+          <div class="card span-6">
+            <div class="label">Fictitious Statement of Financial Position</div>
+            <p class="muted" style="margin:0 0 14px; line-height:1.6;">These assets, liabilities, and equity balances are fictional and used for investor-demo illustration only.</p>
+            <div class="table-block">
+              <div class="table-row"><span>Cash</span><strong id="fsCash">$5,200</strong></div>
+              <div class="table-row"><span>Inventory</span><strong id="fsInventory">$3,100</strong></div>
+              <div class="table-row"><span>Total Assets</span><strong id="fsAssets">$8,300</strong></div>
+              <div class="table-row"><span>Liabilities</span><strong id="fsLiabilities">$2,400</strong></div>
+              <div class="table-row"><span>Equity</span><strong id="fsEquity">$5,900</strong></div>
+            </div>
+          </div>
+
+          <div class="card span-12">
+            <div class="label">Dynamic financial analysis</div>
+            <p class="muted" style="margin:0 0 14px; line-height:1.6;">The ratios below are automatically calculated from the fictional income statement, statement of financial position, and demo transactions.</p>
+            <div class="list">
+              <div class="list-item"><div><strong>Gross Margin</strong><div class="muted">Gross profit ÷ revenue</div></div><span class="badge good" id="ratioGrossMargin">40.0%</span></div>
+              <div class="list-item"><div><strong>Net Margin</strong><div class="muted">Net profit ÷ revenue</div></div><span class="badge good" id="ratioNetMargin">17.2%</span></div>
+              <div class="list-item"><div><strong>Inventory Turnover</strong><div class="muted">Cost of goods sold ÷ inventory</div></div><span class="badge warn" id="ratioInventoryTurnover">3.56x</span></div>
+              <div class="list-item"><div><strong>Current Ratio</strong><div class="muted">Current assets ÷ current liabilities</div></div><span class="badge good" id="ratioCurrentRatio">3.46</span></div>
+              <div class="list-item"><div><strong>Debt-to-Equity</strong><div class="muted">Liabilities ÷ equity</div></div><span class="badge good" id="ratioDebtEquity">0.41</span></div>
+              <div class="list-item"><div><strong>Return on Assets</strong><div class="muted">Net profit ÷ total assets</div></div><span class="badge good" id="ratioRoa">38.1%</span></div>
+              <div class="list-item"><div><strong>Working Capital</strong><div class="muted">Current assets - current liabilities</div></div><span class="badge good" id="ratioWorkingCapital">$5,900</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="journey" class="screen">
+        <div class="grid">
+          <div class="card span-8">
+            <div class="label">Growth story</div>
+            <div class="story">
+              Step 1: <span id="journeyCompanyName">Zola Mini Mart</span> logs in and records transactions.<br><br>
+              Step 2: ProfitPilot organizes the business data into useful categories.<br><br>
+              Step 3: The marketplace shows cheaper supplier options without reducing quality.<br><br>
+              Step 4: The AI engine explains how the business can improve gross margin, protect cash, and increase net profit.<br><br>
+              Step 5: Investors see a platform that combines software, financial services, and marketplace economics in one scalable ecosystem.
+            </div>
+          </div>
+          <div class="card span-4">
+            <div class="label">Demo summary</div>
+            <div class="mini-card"><h4>Company</h4><p id="summaryCompanyName">Zola Mini Mart</p></div>
+            <div class="mini-card"><h4>User</h4><p id="summaryUserName">A. Dlamini</p></div>
+            <div class="mini-card"><h4>Best current opportunity</h4><p id="summaryOpportunity">Improve margins through supplier comparison and tighter expense control.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const defaultState = {
+      companyName: 'Zola Mini Mart',
+      userName: 'A. Dlamini',
+      email: 'owner@zolamart.demo',
+      tagline: 'Profit to be unleashed',
+      revenue: 18400,
+      cogs: 11040,
+      operatingExpenses: 4200,
+      cash: 5200,
+      inventory: 3100,
+      liabilities: 2400,
+      projectedSavings: 620,
+      weeklySales: [2200, 2500, 2400, 2800, 2600, 3100, 2800],
+      transactions: [
+        { type: 'Sale', category: 'Food Sales', amount: 420 },
+        { type: 'Expense', category: 'Inventory', amount: 210 },
+        { type: 'Sale', category: 'Beverages', amount: 180 },
+        { type: 'Expense', category: 'Transport', amount: 95 }
+      ],
+      suppliers: [
+        { name: 'Supplier A', item: 'Packaging', price: 1.1, rating: 'Current supplier', note: 'Stable delivery but higher cost.' },
+        { name: 'Supplier B', item: 'Packaging', price: 0.98, rating: 'Recommended', note: 'Lower price with similar quality.' },
+        { name: 'Supplier C', item: 'Packaging', price: 1.22, rating: 'Premium', note: 'Better finish but weaker margin impact.' }
+      ]
+    };
+
+    let state = JSON.parse(JSON.stringify(defaultState));
+
+    const baseLedger = [
+      { date: '2026-04-01', description: 'Cash sales - groceries', type: 'Sale', category: 'Food Sales', amount: 3200 },
+      { date: '2026-04-03', description: 'Beverage counter sales', type: 'Sale', category: 'Beverages', amount: 2400 },
+      { date: '2026-04-05', description: 'Inventory purchase - dry goods', type: 'Expense', category: 'Inventory', amount: 1800 },
+      { date: '2026-04-08', description: 'Inventory purchase - beverages', type: 'Expense', category: 'Inventory', amount: 1450 },
+      { date: '2026-04-10', description: 'Weekend food sales', type: 'Sale', category: 'Food Sales', amount: 4100 },
+      { date: '2026-04-13', description: 'Transport and delivery', type: 'Expense', category: 'Transport', amount: 520 },
+      { date: '2026-04-16', description: 'Utilities and electricity', type: 'Expense', category: 'Utilities', amount: 430 },
+      { date: '2026-04-20', description: 'Retail sales batch', type: 'Sale', category: 'Food Sales', amount: 3600 },
+      { date: '2026-04-24', description: 'Supplier payment - packaging', type: 'Expense', category: 'Inventory', amount: 980 },
+      { date: '2026-04-27', description: 'Month-end mixed sales', type: 'Sale', category: 'Food Sales', amount: 5100 }
+    ];
+
+    let ledgerEntries = JSON.parse(JSON.stringify(baseLedger));
+
+    function currency(value) {
+      return '$' + Number(value).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    }
+
+    function percent(value) {
+      return value.toFixed(1) + '%';
+    }
+
+    function ratio(value) {
+      return value.toFixed(2);
+    }
+
+    function getMetrics() {
+      const grossProfit = state.revenue - state.cogs;
+      const netProfit = grossProfit - state.operatingExpenses;
+      const assets = state.cash + state.inventory;
+      const equity = assets - state.liabilities;
+      const currentLiabilities = state.liabilities;
+      const grossMargin = state.revenue ? (grossProfit / state.revenue) * 100 : 0;
+      const netMargin = state.revenue ? (netProfit / state.revenue) * 100 : 0;
+      const inventoryTurnover = state.inventory ? state.cogs / state.inventory : 0;
+      const currentRatio = currentLiabilities ? assets / currentLiabilities : 0;
+      const debtEquity = equity ? state.liabilities / equity : 0;
+      const roa = assets ? (netProfit / assets) * 100 : 0;
+      const workingCapital = assets - currentLiabilities;
+      return { grossProfit, netProfit, assets, equity, grossMargin, netMargin, inventoryTurnover, currentRatio, debtEquity, roa, workingCapital };
+    }
+
+    function updateText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function renderCompanyIdentity() {
+      ['headerCompanyName','overviewCompanyName','overviewCompanyName2','phoneCompanyName','journeyCompanyName','summaryCompanyName'].forEach(id => updateText(id, state.companyName));
+      ['phoneUserName','summaryUserName'].forEach(id => updateText(id, state.userName));
+      updateText('headerTagline', state.tagline);
+    }
+
+    function renderBars() {
+      const container = document.getElementById('salesBars');
+      if (!container) return;
+      const labels = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      const max = Math.max(...state.weeklySales);
+      container.innerHTML = '';
+      state.weeklySales.forEach((v, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'bar-wrap';
+        wrap.innerHTML = `<div class="bar" style="height:${Math.max(20, (v / max) * 170)}px"></div><div class="bar-label">${labels[i]}<br>${currency(v)}</div>`;
+        container.appendChild(wrap);
+      });
+    }
+
+    function renderTransactions() {
+      const list = document.getElementById('transactionList');
+      if (!list) return;
+      list.innerHTML = '';
+      state.transactions.slice().reverse().forEach(tx => {
+        const item = document.createElement('div');
+        const tagClass = tx.type === 'Sale' ? 'good' : 'warn';
+        item.className = 'list-item';
+        item.innerHTML = `<div><strong>${tx.type}</strong><div class="muted">${tx.category}</div></div><span class="badge ${tagClass}">${currency(tx.amount)}</span>`;
+        list.appendChild(item);
+      });
+    }
+
+    function renderLedger() {
+      const table = document.getElementById('ledgerTable');
+      if (!table) return;
+      table.innerHTML = '';
+      ledgerEntries.forEach(entry => {
+        const row = document.createElement('div');
+        row.className = 'table-row';
+        row.innerHTML = `<span>${entry.date} • ${entry.description} • ${entry.type} • ${entry.category}</span><strong>${currency(entry.amount)}</strong>`;
+        table.appendChild(row);
+      });
+    }
+
+    function renderSuppliers() {
+      const list = document.getElementById('supplierList');
+      if (!list) return;
+      list.innerHTML = '';
+      state.suppliers.forEach((s, index) => {
+        const badgeClass = index === 1 ? 'good' : index === 2 ? 'warn' : '';
+        const item = document.createElement('div');
+        item.className = 'list-item';
+        item.innerHTML = `<div><strong>${s.name}</strong><div class="muted">${s.item} • ${currency(s.price)} / unit • ${s.note}</div></div><span class="badge ${badgeClass}">${s.rating}</span>`;
+        list.appendChild(item);
+      });
+    }
+
+    function renderAdvice() {
+      const metrics = getMetrics();
+      const list = document.getElementById('adviceList');
+      if (!list) return;
+      list.innerHTML = '';
+      const adviceItems = [
+        {
+          title: 'Gross margin opportunity',
+          body: `Gross margin is ${percent(metrics.grossMargin)}. Switching to the recommended supplier can lift it further.`,
+          badge: 'good',
+          label: 'Growth'
+        },
+        {
+          title: 'Inventory efficiency',
+          body: `Inventory turnover is ${metrics.inventoryTurnover.toFixed(2)}x. Faster movement means less money trapped in stock.`,
+          badge: 'warn',
+          label: 'Optimize'
+        },
+        {
+          title: 'Balance sheet health',
+          body: `Current ratio is ${metrics.currentRatio.toFixed(2)} and debt-to-equity is ${metrics.debtEquity.toFixed(2)}. Liquidity is healthy.`,
+          badge: 'good',
+          label: 'Stable'
+        }
+      ];
+      adviceItems.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'list-item';
+        row.innerHTML = `<div><strong>${item.title}</strong><div class="muted">${item.body}</div></div><span class="badge ${item.badge}">${item.label}</span>`;
+        list.appendChild(row);
+      });
+      updateText('phoneAdvice', adviceItems[0].body);
+    }
+
+    function renderFinancials() {
+      const m = getMetrics();
+      updateText('revMetric', currency(state.revenue));
+      updateText('grossMarginMetric', percent(m.grossMargin));
+      updateText('netMarginMetric', percent(m.netMargin));
+      updateText('savingsMetric', currency(state.projectedSavings));
+
+      updateText('fsRevenue', currency(state.revenue));
+      updateText('fsCogs', currency(state.cogs));
+      updateText('fsGrossProfit', currency(m.grossProfit));
+      updateText('fsOpex', currency(state.operatingExpenses));
+      updateText('fsNetProfit', currency(m.netProfit));
+      updateText('fsCash', currency(state.cash));
+      updateText('fsInventory', currency(state.inventory));
+      updateText('fsAssets', currency(m.assets));
+      updateText('fsLiabilities', currency(state.liabilities));
+      updateText('fsEquity', currency(m.equity));
+
+      updateText('ratioGrossMargin', percent(m.grossMargin));
+      updateText('ratioNetMargin', percent(m.netMargin));
+      updateText('ratioInventoryTurnover', m.inventoryTurnover.toFixed(2) + 'x');
+      updateText('ratioCurrentRatio', ratio(m.currentRatio));
+      updateText('ratioDebtEquity', ratio(m.debtEquity));
+      updateText('ratioRoa', percent(m.roa));
+      updateText('ratioWorkingCapital', currency(m.workingCapital));
+
+      updateText('phoneCash', currency(state.cash));
+      updateText('phoneGrossMargin', percent(m.grossMargin));
+      updateText('phoneNetMargin', percent(m.netMargin));
+
+      updateText('mainInsight', metricsNarrative(m));
+      updateText('dynamicStory', `${state.companyName} can improve performance by reducing cost pressure, managing inventory carefully, and using live supplier comparison to protect margins.`);
+      updateText('marketplaceOutcome', `For ${state.companyName}, the recommended supplier creates a clearer path to higher gross profit and stronger monthly cash retention.`);
+      updateText('summaryOpportunity', `Current gross margin is ${percent(m.grossMargin)} and net margin is ${percent(m.netMargin)}. The best opportunity is supplier optimization plus expense discipline.`);
+    }
+
+    function metricsNarrative(m) {
+      if (m.grossMargin >= 42) return 'Margin performance is strong and improving after smart sourcing decisions.';
+      if (m.netMargin < 12) return 'Net margin is tightening. Expense control and supplier savings should be prioritized.';
+      return 'Supplier switch could lift gross margin and create healthier bottom-line results.';
+    }
+
+    function renderAll() {
+      renderCompanyIdentity();
+      renderBars();
+      renderTransactions();
+      renderSuppliers();
+      renderAdvice();
+      renderFinancials();
+      renderLedger();
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(screen => screen.classList.toggle('active', screen.id === screenId));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.screen === screenId));
+    }
+
+    function loginToDemo() {
+      state.companyName = document.getElementById('loginCompanyName').value.trim() || defaultState.companyName;
+      state.userName = document.getElementById('loginUserName').value.trim() || defaultState.userName;
+      state.email = document.getElementById('loginEmail').value.trim() || defaultState.email;
+      document.getElementById('loginOverlay').classList.add('hidden');
+      document.getElementById('appRoot').classList.remove('hidden');
+      renderAll();
+    }
+
+    function resetState() {
+      const companyName = state.companyName;
+      const userName = state.userName;
+      const email = state.email;
+      state = JSON.parse(JSON.stringify(defaultState));
+      ledgerEntries = JSON.parse(JSON.stringify(baseLedger));
+      state.companyName = companyName;
+      state.userName = userName;
+      state.email = email;
+      renderAll();
+      showScreen('overview');
+    }
+
+    function addTransaction() {
+      const type = document.getElementById('txType').value === 'sale' ? 'Sale' : 'Expense';
+      const category = document.getElementById('txCategory').value;
+      const amount = Number(document.getElementById('txAmount').value || 0);
+      if (!amount || amount <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+      }
+      state.transactions.push({ type, category, amount });
+      const today = new Date().toISOString().slice(0, 10);
+      const description = type === 'Sale' ? `Live demo sale - ${category}` : `Live demo expense - ${category}`;
+      ledgerEntries.push({ date: today, description, type, category, amount });
+      if (type === 'Sale') {
+        state.revenue += amount;
+        state.cash += amount * 0.65;
+        state.weeklySales[state.weeklySales.length - 1] += amount;
+      } else {
+        state.operatingExpenses += amount * 0.55;
+        if (category === 'Inventory') {
+          state.cogs += amount * 0.7;
+          state.inventory += amount * 0.3;
+          state.cash -= amount * 0.7;
+        } else {
+          state.cash -= amount;
+        }
+      }
+      renderAll();
+      showScreen('financials');
+    }
+
+    function playDemoStory() {
+      state.projectedSavings += 180;
+      state.cogs -= 320;
+      state.cash += 140;
+      state.weeklySales[6] += 220;
+      renderAll();
+      showScreen('advisor');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.screen)));
+    document.getElementById('loginBtn').addEventListener('click', loginToDemo);
+    document.getElementById('guestBtn').addEventListener('click', loginToDemo);
+    document.getElementById('resetDemoBtn').addEventListener('click', resetState);
+    document.getElementById('playDemoBtn').addEventListener('click', playDemoSt )
